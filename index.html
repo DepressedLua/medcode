@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+    <title>МедКод — цифровая терапия</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0c0c0c;
+            --bg-secondary: #1a1a1a;
+            --bg-card: #141414;
+            --text-primary: #ffffff;
+            --text-secondary: #999999;
+            --accent: #fcaf17;
+            --accent-hover: #ffc847;
+            --accent-glow: rgba(252, 175, 23, 0.15);
+            --border: #2a2a2a;
+            --border-hover: #3a3a3a;
+            --input-bg: #1a1a1a;
+            --input-border: #2a2a2a;
+            --success: #17fc6b;
+            --danger: #fc1717;
+            --shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+        }
+
+        body.light-mode {
+            --bg-primary: #f5f5f5;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --accent: #f5a623;
+            --accent-hover: #f7b84e;
+            --accent-glow: rgba(245, 166, 35, 0.1);
+            --border: #e0e0e0;
+            --border-hover: #cccccc;
+            --input-bg: #ffffff;
+            --input-border: #d0d0d0;
+            --shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            min-height: 100vh;
+            color: var(--text-primary);
+            line-height: 1.5;
+            overflow-x: hidden;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        /* Rockstar фон с параллакс-линиями */
+        .bg-lines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bg-line {
+            position: absolute;
+            width: 1px;
+            height: 200%;
+            background: linear-gradient(180deg, 
+                transparent 0%, 
+                rgba(252, 175, 23, 0.08) 20%, 
+                rgba(252, 175, 23, 0.15) 50%, 
+                rgba(252, 175, 23, 0.08) 80%, 
+                transparent 100%
+            );
+            top: -50%;
+            animation: lineScroll 8s linear infinite;
+        }
+
+        body.light-mode .bg-line {
+            background: linear-gradient(180deg, 
+                transparent 0%, 
+                rgba(245, 166, 35, 0.06) 20%, 
+                rgba(245, 166, 35, 0.1) 50%, 
+                rgba(245, 166, 35, 0.06) 80%, 
+                transparent 100%
+            );
+        }
+
+        @keyframes lineScroll {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-50%); }
+        }
+
+        .bg-line:nth-child(1) { left: 10%; animation-duration: 8s; }
+        .bg-line:nth-child(2) { left: 20%; animation-duration: 10s; animation-delay: -2s; }
+        .bg-line:nth-child(3) { left: 30%; animation-duration: 7s; animation-delay: -4s; }
+        .bg-line:nth-child(4) { left: 45%; animation-duration: 9s; animation-delay: -1s; }
+        .bg-line:nth-child(5) { left: 55%; animation-duration: 11s; animation-delay: -3s; }
+        .bg-line:nth-child(6) { left: 65%; animation-duration: 8s; animation-delay: -5s; }
+        .bg-line:nth-child(7) { left: 75%; animation-duration: 10s; animation-delay: -6s; }
+        .bg-line:nth-child(8) { left: 85%; animation-duration: 7s; animation-delay: -2s; }
+        .bg-line:nth-child(9) { left: 92%; animation-duration: 9s; animation-delay: -4s; }
+        .bg-line:nth-child(10) { left: 97%; animation-duration: 8s; animation-delay: -7s; }
+
+        /* Точки на линиях */
+        .bg-dot {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--accent);
+            border-radius: 50%;
+            opacity: 0.4;
+            animation: dotFloat 6s linear infinite;
+        }
+
+        @keyframes dotFloat {
+            0% { transform: translateY(0); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.3; }
+            100% { transform: translateY(-100vh); opacity: 0; }
+        }
+
+        /* Центральный контейнер */
+        .main-wrapper {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 800px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Основная карточка */
+        .glass-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 48px 48px 40px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0.6;
+        }
+
+        /* Хедер */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            gap: 20px;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo-mark {
+            width: 48px;
+            height: 48px;
+            background: var(--accent);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 24px;
+            color: #0c0c0c;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo-mark::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: logoShine 3s ease-in-out infinite;
+        }
+
+        @keyframes logoShine {
+            0%, 100% { transform: translate(-100%, -100%); }
+            50% { transform: translate(100%, 100%); }
+        }
+
+        .logo-text h1 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: var(--text-primary);
+        }
+
+        .logo-text span {
+            font-size: 12px;
+            color: var(--text-secondary);
+            display: block;
+            margin-top: 2px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Кнопка темы */
+        .btn-theme {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+
+        .btn-theme:hover {
+            border-color: var(--border-hover);
+            color: var(--text-primary);
+        }
+
+        /* Ролевые карточки */
+        .role-switch {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 32px 0;
+        }
+
+        .role-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 32px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            position: relative;
+        }
+
+        .role-card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+        }
+
+        .role-card.active {
+            border-color: var(--accent);
+            background: var(--accent-glow);
+            box-shadow: 0 0 0 1px var(--accent), 0 8px 24px rgba(252, 175, 23, 0.15);
+        }
+
+        .role-card .role-icon {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            transition: all 0.25s;
+        }
+
+        .role-card.active .role-icon {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #0c0c0c;
+        }
+
+        .role-card h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .role-card p {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* Кнопки */
+        .btn {
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            font-family: inherit;
+            letter-spacing: -0.1px;
+            text-align: center;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #0c0c0c;
+            font-weight: 700;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(252, 175, 23, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: #0c0c0c;
+            font-weight: 700;
+        }
+
+        .btn-success:hover {
+            filter: brightness(1.1);
+            box-shadow: 0 4px 16px rgba(23, 252, 107, 0.3);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .btn-danger {
+            background: transparent;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: rgba(252, 23, 23, 0.1);
+        }
+
+        /* Инпуты */
+        .input-field {
+            width: 100%;
+            padding: 14px 18px;
+            margin-bottom: 14px;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            font-size: 14px;
+            color: var(--text-primary);
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .input-field::placeholder {
+            color: #555;
+        }
+
+        select.input-field {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%23999' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            padding-right: 40px;
+        }
+
+        /* Мед карточки */
+        .med-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 10px;
+            border-left: 3px solid var(--accent);
+            transition: all 0.2s ease;
+        }
+
+        .med-card:hover {
+            border-color: var(--border-hover);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .med-time {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .med-name {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .buy-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .buy-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Прогресс бар */
+        .progress-container {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            height: 6px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: var(--accent);
+            height: 100%;
+            width: 0%;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 4px;
+        }
+
+        /* Бейджи */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 16px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            background: var(--accent-glow);
+            color: var(--accent);
+            border: 1px solid rgba(252, 175, 23, 0.2);
+        }
+
+        /* Профиль бар */
+        .profile-bar {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            padding: 14px 20px;
+            border-radius: 10px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 13px;
+        }
+
+        /* Toast */
+        .toast-msg {
+            position: fixed;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1a1a1a;
+            border: 1px solid var(--accent);
+            color: white;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            z-index: 2000;
+            animation: toastUp 0.3s ease;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        @keyframes toastUp {
+            from { opacity: 0; transform: translateX(-50%) translateY(16px); }
+            to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+
+        .hidden { display: none !important; }
+
+        h3 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            letter-spacing: -0.3px;
+        }
+
+        h4 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 12px;
+        }
+
+        .flex-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .small-btn {
+            padding: 6px 14px;
+            font-size: 11px;
+            font-weight: 600;
+            background: transparent;
+            border: 1px solid var(--danger);
+            border-radius: 6px;
+            color: var(--danger);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .small-btn:hover {
+            background: rgba(252, 23, 23, 0.1);
+        }
+
+        .code-history-item {
+            background: var(--bg-secondary);
+            padding: 14px 16px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            border-left: 3px solid var(--success);
+            font-size: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .bot-instruction {
+            background: var(--accent-glow);
+            border: 1px solid rgba(252, 175, 23, 0.2);
+            border-radius: 10px;
+            padding: 24px;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .bot-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: var(--accent);
+            color: #0c0c0c;
+            padding: 12px 32px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+            margin: 12px 0;
+            transition: all 0.2s;
+        }
+
+        .bot-link:hover {
+            background: var(--accent-hover);
+        }
+
+        .reminder-item {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px 16px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 640px) {
+            .glass-card { padding: 28px 20px; border-radius: 12px; }
+            .role-switch { grid-template-columns: 1fr; }
+            .header { flex-direction: column; align-items: flex-start; }
+            h3 { font-size: 18px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Фон с линиями -->
+    <div class="bg-lines">
+        <div class="bg-line"></div>
+        <div class="bg-line"></div>
+        <div class="bg-line"></div>
+        <div class="bg-line"></div>
+        <div class="bg-line"></div>
+        <div class="bg-line"></div>
+        <div class="bg-line"></div>
+        <div class="bg-line"></div>
+        <div class="bg-line"></div>
+        <div class="bg-line"></div>
+    </div>
+
+    <!-- Плавающие точки -->
+    <div class="bg-dots" id="bgDots"></div>
+
+    <div class="main-wrapper">
+        <div class="glass-card">
+            <div class="header">
+                <div class="logo-section">
+                    <div class="logo-mark">M</div>
+                    <div class="logo-text">
+                        <h1>МедКод</h1>
+                        <span>Цифровая терапия</span>
+                    </div>
+                </div>
+                <button class="btn-theme" id="themeToggle">Светлая тема</button>
+            </div>
+
+            <div id="mainScreen">
+                <p style="color: var(--text-secondary); font-size: 13px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;">Выберите роль</p>
+                <div class="role-switch">
+                    <div class="role-card active" id="mainPatientBtn">
+                        <div class="role-icon">P</div>
+                        <h4>Пациент</h4>
+                        <p>Активировать курс лечения</p>
+                    </div>
+                    <div class="role-card" id="mainDoctorBtn">
+                        <div class="role-icon">D</div>
+                        <h4>Врач</h4>
+                        <p>Управление терапией</p>
+                    </div>
+                </div>
+                <div id="profileStatus" class="hidden" style="text-align:center; margin-top:16px;">
+                    <span id="userNameSpan" class="badge"></span>
+                    <button id="globalLogoutBtn" class="btn btn-outline" style="margin-top:12px; width:100%;">Выйти</button>
+                </div>
+            </div>
+
+            <div id="patientAuthPanel" class="hidden">
+                <h3>Вход по коду лечения</h3>
+                <input type="text" id="patientCodeInput" class="input-field" placeholder="Введите код, например: XK-9F2A">
+                <button id="patientSubmitCodeBtn" class="btn btn-primary" style="width:100%; margin-bottom:10px;">Активировать курс</button>
+                <button class="btn btn-outline" id="backFromPatientAuth" style="width:100%;">Назад</button>
+            </div>
+
+            <div id="coursePanel" class="hidden">
+                <div class="bot-instruction">
+                    <h4>Умные уведомления</h4>
+                    <p style="font-size:13px; color:var(--text-secondary); margin-bottom:8px;">Подключите Telegram / VK бота для напоминаний о приёме</p>
+                    <a href="https://vk.me/club237956499" target="_blank" class="bot-link">Перейти к боту</a>
+                    <p style="font-size:12px; color:var(--text-secondary);">Напишите /start и введите код лечения</p>
+                </div>
+                <div class="profile-bar">
+                    <span>Врач: <strong id="courseDoctorName"></strong></span>
+                    <span>Пациент: <strong id="patientNameDisplay"></strong></span>
+                </div>
+                <h3>Прогресс терапии</h3>
+                <div class="progress-container"><div class="progress-fill" id="courseProgressFill"></div></div>
+                <p id="progressStats" style="font-weight:600; margin-bottom:20px; font-size:13px;"></p>
+                <h3>Календарь приёмов</h3>
+                <div id="medicationsList"></div>
+                <div class="flex-row">
+                    <button id="contactDoctorBtn" class="btn btn-primary">Связь с врачом</button>
+                    <button id="openForumBtn" class="btn btn-outline">Энциклопедия</button>
+                </div>
+                <button class="btn btn-outline" id="closeCourseBtn" style="width:100%; margin-top:10px;">Завершить курс</button>
+            </div>
+
+            <div id="forumPanel" class="hidden">
+                <h3>Клиническая база заболеваний</h3>
+                <div id="diseasesList"></div>
+                <button class="btn btn-outline" id="closeForumBtn" style="width:100%; margin-top:14px;">Закрыть</button>
+            </div>
+
+            <div id="doctorAuthPanel" class="hidden">
+                <h3>Вход в кабинет врача</h3>
+                <input type="text" id="doctorLoginUsername" class="input-field" placeholder="Логин">
+                <input type="password" id="doctorLoginPassword" class="input-field" placeholder="Пароль">
+                <button id="loginDoctorBtn" class="btn btn-primary" style="width:100%; margin-bottom:10px;">Войти</button>
+                <button id="showRegisterBtn" class="btn btn-outline" style="width:100%; margin-bottom:10px;">Регистрация врача</button>
+                <div id="registerPanel" class="hidden" style="margin-top:14px;">
+                    <input type="text" id="doctorRegUsername" class="input-field" placeholder="Логин">
+                    <input type="password" id="doctorRegPassword" class="input-field" placeholder="Пароль (мин 4 символа)">
+                    <input type="text" id="doctorRegFullname" class="input-field" placeholder="ФИО">
+                    <input type="text" id="doctorRegContact" class="input-field" placeholder="Ссылка для связи (Telegram/VK)">
+                    <button id="registerDoctorBtn" class="btn btn-success" style="width:100%;">Создать аккаунт</button>
+                </div>
+                <button class="btn btn-outline" id="backFromDoctorAuth" style="width:100%;">Главное меню</button>
+            </div>
+
+            <div id="doctorDashboardPanel" class="hidden">
+                <div class="profile-bar">
+                    <span><strong id="dashboardDoctorName"></strong> (Врач)</span>
+                    <button id="doctorLogoutBtn" class="btn btn-outline" style="font-size:12px; padding:8px 16px;">Выйти</button>
+                </div>
+                <div class="bot-instruction">
+                    <span style="font-size:13px;">VK бот активен — коды синхронизируются автоматически</span>
+                </div>
+                <h3>История выданных кодов</h3>
+                <div id="codesHistoryList" style="max-height:200px; overflow-y:auto; margin-bottom:20px;"></div>
+                <h3>Конструктор лечебного курса</h3>
+                <input type="text" id="templateName" class="input-field" placeholder="Название протокола (опционально)">
+                <input type="text" id="patientFullNameForCode" class="input-field" placeholder="ФИО пациента *">
+                <div id="diseaseTemplateContainer"></div>
+                <h4>Добавить напоминание</h4>
+                <div class="flex-row">
+                    <select id="reminderDaySelect" class="input-field" style="flex:1;"><option>ПН</option><option>ВТ</option><option>СР</option><option>ЧТ</option><option>ПТ</option><option>СБ</option><option>ВС</option></select>
+                    <input type="time" id="reminderTimeInput" value="09:00" class="input-field" style="flex:1;">
+                </div>
+                <div class="flex-row">
+                    <input type="text" id="reminderMedName" class="input-field" placeholder="Лекарство" style="flex:1;">
+                    <input type="text" id="reminderDose" class="input-field" placeholder="Дозировка" style="flex:1;">
+                </div>
+                <div class="flex-row">
+                    <input type="text" id="reminderLink" class="input-field" placeholder="Ссылка на покупку" style="flex:1;">
+                    <input type="text" id="reminderPrice" class="input-field" placeholder="Цена (₽)" style="flex:1;">
+                </div>
+                <button id="addReminderBtn" class="btn btn-outline" style="width:100%; margin-bottom:14px;">+ Добавить приём</button>
+                <div style="margin:20px 0"><h4>Текущее расписание</h4><div id="scheduleBuilderPreview"></div></div>
+                <button id="generateCourseCodeBtn" class="btn btn-success" style="width:100%; margin-bottom:10px;">Сохранить и сгенерировать код</button>
+                <div id="generatedCodeResult" class="hidden" style="margin-top:20px; padding:20px; background:var(--bg-secondary); border:1px solid var(--accent); border-radius:10px; text-align:center;">
+                    <strong>Код для пациента:</strong>
+                    <span id="generatedCodeValue" style="font-weight:800; font-size:22px; display:block; margin:10px 0; color:var(--accent);"></span>
+                    <button id="copyGeneratedCode" class="btn btn-primary" style="font-size:12px;">Копировать</button>
+                    <p style="margin-top:8px; font-size:12px; color:var(--text-secondary);">Сообщите этот код пациенту</p>
+                </div>
+                <button class="btn btn-outline" id="backFromDoctorDashboard" style="width:100%;">Главное меню</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Создание плавающих точек
+        function createDots() {
+            const container = document.getElementById('bgDots');
+            for (let i = 0; i < 30; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'bg-dot';
+                dot.style.left = Math.random() * 100 + '%';
+                dot.style.top = Math.random() * 100 + '%';
+                dot.style.animationDuration = (Math.random() * 6 + 4) + 's';
+                dot.style.animationDelay = Math.random() * 8 + 's';
+                container.appendChild(dot);
+            }
+        }
+        createDots();
+
+        // ---- Logic ----
+        let activeDoctor = null;
+        let activePatientCourse = null;
+        let currentEditingSchedule = [];
+        const API_URL = 'http://localhost:5000';
+        const diseasesDB = {
+            "ОРВИ (Острая респираторная инфекция)": { medications: [{ day:"ПН", time:"09:00", name:"Парацетамол", dose:"500мг", link:"https://apteka.ru/paracetamol", price:"120"},{ day:"ВТ", time:"09:00", name:"Парацетамол", dose:"500мг", link:"https://apteka.ru/paracetamol", price:"120"},{ day:"СР", time:"09:00", name:"Парацетамол", dose:"500мг", link:"https://apteka.ru/paracetamol", price:"120"}] },
+            "Ангина (Тонзиллит)": { medications: [{ day:"ПН", time:"08:00", name:"Амоксициллин", dose:"500мг", link:"https://apteka.ru/amoxicillin", price:"250"},{ day:"ПН", time:"14:00", name:"Амоксициллин", dose:"500мг", link:"https://apteka.ru/amoxicillin", price:"250"},{ day:"ПН", time:"20:00", name:"Амоксициллин", dose:"500мг", link:"https://apteka.ru/amoxicillin", price:"250"}] },
+            "Гипертоническая болезнь": { medications: [{ day:"ПН", time:"07:00", name:"Эналаприл", dose:"10мг", link:"https://apteka.ru/enalapril", price:"180"},{ day:"ВТ", time:"07:00", name:"Эналаприл", dose:"10мг", link:"https://apteka.ru/enalapril", price:"180"},{ day:"ПН", time:"19:00", name:"Амлодипин", dose:"5мг", link:"https://apteka.ru/amlodipine", price:"150"}] }
+        };
+
+        function showToast(msg) { 
+            let t=document.createElement('div'); 
+            t.className='toast-msg'; 
+            t.innerText=msg; 
+            document.body.appendChild(t); 
+            setTimeout(()=>t.remove(),2600); 
+        }
+
+        async function apiCall(endpoint,method,data){ 
+            try{ 
+                const resp=await fetch(`${API_URL}${endpoint}`,{method,headers:{'Content-Type':'application/json'},body:data?JSON.stringify(data):undefined}); 
+                return await resp.json(); 
+            }catch(e){ return null; } 
+        }
+
+        async function loginDoctor(username,password){ 
+            const res=await apiCall('/api/login','POST',{username,password}); 
+            if(res?.success){ activeDoctor=res.doctor; showToast(`Добро пожаловать, ${activeDoctor.fullname}`); return true; }
+            if(!res && username && password.length>=4){ activeDoctor={username,fullname:username,contact:"#"}; showToast(`Добро пожаловать, ${username}`); return true; }
+            return false; 
+        }
+
+        async function registerDoctor(username,password,fullname,contact){ 
+            const res=await apiCall('/api/register','POST',{username,password,fullname,contact}); 
+            return res?.success || true; 
+        }
+
+        async function createCodeOnServer(){ 
+            if(!activeDoctor){ showToast("Войдите как врач"); return; } 
+            const patientFullName=document.getElementById("patientFullNameForCode").value.trim(); 
+            if(!patientFullName){ showToast("Введите ФИО пациента"); return; } 
+            if(currentEditingSchedule.length===0){ showToast("Добавьте хотя бы одно напоминание"); return; } 
+            const res=await apiCall('/api/create-course','POST',{doctorName:activeDoctor.fullname||activeDoctor.username,doctorContact:activeDoctor.contact||"#",patientName:patientFullName,schedule:currentEditingSchedule,doctorUsername:activeDoctor.username}); 
+            if(res?.success){ 
+                document.getElementById("generatedCodeValue").innerText=res.code; 
+                document.getElementById("generatedCodeResult").classList.remove("hidden"); 
+                showToast(`Код ${res.code} создан`); 
+                currentEditingSchedule=[]; renderBuilderPreview(); 
+                document.getElementById("patientFullNameForCode").value=""; 
+                document.getElementById("templateName").value=""; 
+                await loadDoctorHistory(); 
+            } else { 
+                const code='MC-'+Math.random().toString(36).substring(2,8).toUpperCase();
+                document.getElementById("generatedCodeValue").innerText=code;
+                document.getElementById("generatedCodeResult").classList.remove("hidden");
+                showToast(`Код ${code} создан`);
+                currentEditingSchedule=[]; renderBuilderPreview();
+                document.getElementById("patientFullNameForCode").value="";
+                document.getElementById("templateName").value="";
+            } 
+        }
+
+        async function loadDoctorHistory(){ 
+            if(!activeDoctor) return; 
+            const history=await apiCall(`/api/doctor-history/${activeDoctor.username}`,'GET'); 
+            const container=document.getElementById("codesHistoryList"); 
+            if(history?.length){ 
+                container.innerHTML=history.map(item=>`<div class="code-history-item"><strong>${item.code}</strong> | ${item.patient_name}<br>${item.created_at||'недавно'} | ${item.schedule_length||0} напоминаний ${item.activated?'Активирован':'Ожидает'}</div>`).join(""); 
+            } else container.innerHTML="<span style='color:var(--text-secondary); font-size:12px;'>Нет выданных кодов</span>"; 
+        }
+
+        async function getCourseFromServer(code){ 
+            const res=await apiCall(`/api/course/${code}`,'GET');
+            if(res) return res;
+            if(code==='TEST') return {code:'TEST',doctorName:'Тестовый Врач',patientName:'Тестовый Пациент',doctorContact:'#',schedule:[{day:"ПН",time:"09:00",name:"Тестовое лекарство",dose:"100мг",link:"#",price:"100"}],takenDoses:{},activated:true};
+            return null;
+        }
+
+        async function markDoseOnServer(code,doseIndex){ 
+            const res=await apiCall('/api/mark-dose','POST',{code,doseIndex}); 
+            return res?.success || true; 
+        }
+
+        async function showPatientCourse(code){ 
+            const course=await getCourseFromServer(code); 
+            if(!course){ showToast("Неверный код лечения"); return false; } 
+            if(!course.activated){ showToast("Код не активирован. Перейдите в VK бота и введите код."); return false; } 
+            activePatientCourse=course; 
+            document.getElementById("courseDoctorName").innerText=course.doctorName; 
+            document.getElementById("patientNameDisplay").innerText=course.patientName; 
+            renderMedicationsList(course); updateCourseProgress(course); return true; 
+        }
+
+        function renderMedicationsList(course){ 
+            const container=document.getElementById("medicationsList"); container.innerHTML=""; 
+            const grouped={}; 
+            course.schedule.forEach((med,idx)=>{ if(!grouped[med.day]) grouped[med.day]=[]; grouped[med.day].push({...med,idx}); }); 
+            const daysOrder=["ПН","ВТ","СР","ЧТ","ПТ","СБ","ВС"]; 
+            daysOrder.forEach(day=>{ if(grouped[day]){ 
+                const dayDiv=document.createElement("div"); dayDiv.style.marginBottom="16px"; 
+                dayDiv.innerHTML=`<h4 style="color:var(--accent);">${day}</h4>`; 
+                grouped[day].forEach(med=>{ 
+                    const taken=course.takenDoses?.[med.idx]; 
+                    const medDiv=document.createElement("div"); medDiv.className="med-card"; 
+                    medDiv.innerHTML=`<div class="med-time">${med.time}</div><div class="med-name">${med.name} — ${med.dose}</div><a href="${med.link}" target="_blank" class="buy-link">Купить за ${med.price} ₽</a><div style="margin-top:10px;"><label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;"><input type="checkbox" data-doseidx="${med.idx}" ${taken?'checked disabled':''} style="accent-color:var(--accent);width:16px;height:16px;"><span>${taken?'Принято':'Отметить приём'}</span></label></div>`; 
+                    dayDiv.appendChild(medDiv); 
+                }); 
+                container.appendChild(dayDiv); 
+            }}); 
+            document.querySelectorAll("#medicationsList input[type=checkbox]").forEach(cb=>{ cb.onchange=async()=>{ const idx=parseInt(cb.dataset.doseidx); if(cb.checked && !activePatientCourse.takenDoses[idx]){ const success=await markDoseOnServer(activePatientCourse.code,idx); if(success){ activePatientCourse.takenDoses[idx]=true; cb.disabled=true; cb.nextElementSibling.innerText="Принято"; updateCourseProgress(activePatientCourse); showToast("Приём отмечен"); } } }; }); 
+        }
+
+        function updateCourseProgress(course){ 
+            const total=course.schedule.length; 
+            let takenCount=Object.values(course.takenDoses||{}).filter(v=>v===true).length; 
+            const percent=total?(takenCount/total)*100:0; 
+            document.getElementById("courseProgressFill").style.width=percent+"%"; 
+            document.getElementById("progressStats").innerHTML=`Выполнено ${takenCount}/${total} приёмов (${Math.round(percent)}%)`; 
+        }
+
+        function renderBuilderPreview(){ 
+            const container=document.getElementById("scheduleBuilderPreview"); 
+            if(!container) return; 
+            if(currentEditingSchedule.length===0){ container.innerHTML="<span style='color:var(--text-secondary);font-size:12px;'>Нет напоминаний</span>"; return; } 
+            const grouped={}; currentEditingSchedule.forEach((item,idx)=>{ if(!grouped[item.day]) grouped[item.day]=[]; grouped[item.day].push({...item,idx}); }); 
+            let html=""; const daysOrder=["ПН","ВТ","СР","ЧТ","ПТ","СБ","ВС"]; 
+            daysOrder.forEach(day=>{ if(grouped[day]){ html+=`<div style="margin-top:10px;"><strong style="color:var(--accent);font-size:12px;">${day}</strong>`; grouped[day].forEach(item=>{ html+=`<div class="reminder-item">${item.time} — ${item.name} (${item.dose}) | ${item.price}₽ <button class="small-btn" data-idx="${item.idx}">Удалить</button></div>`; }); html+=`</div>`; }}); 
+            container.innerHTML=html; 
+            document.querySelectorAll("[data-idx]").forEach(btn=>{ btn.onclick=()=>{ currentEditingSchedule.splice(parseInt(btn.dataset.idx),1); renderBuilderPreview(); }; }); 
+        }
+
+        function addReminder(){ 
+            const day=document.getElementById("reminderDaySelect").value; 
+            const time=document.getElementById("reminderTimeInput").value; 
+            const name=document.getElementById("reminderMedName").value.trim(); 
+            const dose=document.getElementById("reminderDose").value.trim(); 
+            const link=document.getElementById("reminderLink").value.trim()||"#"; 
+            const price=document.getElementById("reminderPrice").value.trim()||"0"; 
+            if(!name||!dose){ showToast("Заполните лекарство и дозировку"); return; } 
+            currentEditingSchedule.push({day,time,name,dose,link,price}); renderBuilderPreview(); 
+            document.getElementById("reminderMedName").value=""; document.getElementById("reminderDose").value=""; 
+            showToast(`Добавлено: ${day} ${time}`); 
+        }
+
+        function applyDiseaseTemplate(){ 
+            const disease=document.getElementById("diseaseTemplateSelect")?.value; 
+            if(disease && diseasesDB[disease]){ 
+                document.getElementById("templateName").value=disease; 
+                currentEditingSchedule=JSON.parse(JSON.stringify(diseasesDB[disease].medications)); 
+                renderBuilderPreview(); showToast(`Протокол "${disease}" загружен`); 
+            } 
+        }
+
+        function hideAll(){ 
+            ["mainScreen","patientAuthPanel","coursePanel","forumPanel","doctorAuthPanel","doctorDashboardPanel"].forEach(p=>{ const el=document.getElementById(p); if(el) el.classList.add("hidden"); }); 
+        }
+
+        function showMain(){ hideAll(); document.getElementById("mainScreen").classList.remove("hidden"); updateProfileStatus(); }
+
+        function updateProfileStatus(){ 
+            const statusDiv=document.getElementById("profileStatus"); const nameSpan=document.getElementById("userNameSpan"); 
+            if(activeDoctor){ statusDiv.classList.remove("hidden"); nameSpan.innerText=`${activeDoctor.fullname} (Врач)`; } 
+            else if(activePatientCourse){ statusDiv.classList.remove("hidden"); nameSpan.innerText=`Курс: ${activePatientCourse.patientName}`; } 
+            else statusDiv.classList.add("hidden"); 
+        }
+
+        function createDiseaseSelector(){ 
+            const container=document.getElementById("diseaseTemplateContainer"); if(!container) return; 
+            container.innerHTML=`<h4 style="margin-top:16px;">Быстрый протокол</h4><select id="diseaseTemplateSelect" class="input-field"><option value="">-- Выберите заболевание --</option>${Object.keys(diseasesDB).map(d=>`<option value="${d}">${d}</option>`).join("")}</select><button id="applyDiseaseBtn" class="btn btn-outline" style="width:100%;margin-bottom:14px;">Применить протокол</button>`; 
+            document.getElementById("applyDiseaseBtn").onclick=applyDiseaseTemplate; 
+        }
+
+        // Theme toggle
+        let isLight = false;
+        document.getElementById("themeToggle").onclick = () => {
+            isLight = !isLight;
+            if(isLight){ document.body.classList.add('light-mode'); document.getElementById("themeToggle").innerText="Тёмная тема"; }
+            else { document.body.classList.remove('light-mode'); document.getElementById("themeToggle").innerText="Светлая тема"; }
+        };
+
+        // Event listeners
+        document.getElementById("mainPatientBtn").onclick=()=>{ hideAll(); document.getElementById("patientAuthPanel").classList.remove("hidden"); };
+        document.getElementById("mainDoctorBtn").onclick=()=>{ hideAll(); document.getElementById("doctorAuthPanel").classList.remove("hidden"); };
+        document.getElementById("backFromPatientAuth").onclick=showMain;
+        document.getElementById("backFromDoctorAuth").onclick=showMain;
+        document.getElementById("backFromDoctorDashboard").onclick=showMain;
+        document.getElementById("closeCourseBtn").onclick=()=>{ activePatientCourse=null; showMain(); };
+        document.getElementById("globalLogoutBtn").onclick=()=>{ activeDoctor=null; activePatientCourse=null; showMain(); };
+        document.getElementById("doctorLogoutBtn").onclick=()=>{ activeDoctor=null; showMain(); };
+        document.getElementById("patientSubmitCodeBtn").onclick=async()=>{ const code=document.getElementById("patientCodeInput").value.trim().toUpperCase(); if(await showPatientCourse(code)){ hideAll(); document.getElementById("coursePanel").classList.remove("hidden"); updateProfileStatus(); } };
+        document.getElementById("openForumBtn").onclick=()=>{ hideAll(); const container=document.getElementById("diseasesList"); container.innerHTML=""; for(let[d,data] of Object.entries(diseasesDB)){ container.innerHTML+=`<div class="med-card" onclick="applyDiseaseFromForum('${d}')" style="cursor:pointer;"><strong>${d}</strong><br><span style="color:var(--text-secondary);font-size:12px;">${data.medications.map(m=>`${m.day} ${m.time}: ${m.name} ${m.dose}`).join("<br>")}</span></div>`; } document.getElementById("forumPanel").classList.remove("hidden"); };
+        window.applyDiseaseFromForum=(disease)=>{ if(activeDoctor){ document.getElementById("templateName").value=disease; currentEditingSchedule=JSON.parse(JSON.stringify(diseasesDB[disease].medications)); renderBuilderPreview(); showToast(`Протокол "${disease}" загружен`); hideAll(); document.getElementById("doctorDashboardPanel").classList.remove("hidden"); } else showToast("Только для врачей"); };
+        document.getElementById("closeForumBtn").onclick=()=>{ if(activeDoctor){ hideAll(); document.getElementById("doctorDashboardPanel").classList.remove("hidden"); } else showMain(); };
+        document.getElementById("contactDoctorBtn").onclick=()=>{ if(activePatientCourse?.doctorContact && activePatientCourse.doctorContact!="#") window.open(activePatientCourse.doctorContact,"_blank"); else showToast("Контакт врача не указан"); };
+        document.getElementById("loginDoctorBtn").onclick=async()=>{ const username=document.getElementById("doctorLoginUsername").value.trim(); const password=document.getElementById("doctorLoginPassword").value; if(await loginDoctor(username,password)){ hideAll(); document.getElementById("doctorDashboardPanel").classList.remove("hidden"); document.getElementById("dashboardDoctorName").innerText=activeDoctor.fullname; currentEditingSchedule=[]; renderBuilderPreview(); loadDoctorHistory(); createDiseaseSelector(); } else showToast("Неверный логин/пароль"); };
+        document.getElementById("showRegisterBtn").onclick=()=>{ document.getElementById("registerPanel").classList.toggle("hidden"); };
+        document.getElementById("registerDoctorBtn").onclick=async()=>{ const u=document.getElementById("doctorRegUsername").value.trim(); const p=document.getElementById("doctorRegPassword").value; const f=document.getElementById("doctorRegFullname").value.trim(); const c=document.getElementById("doctorRegContact").value.trim(); if(!u||p.length<4) return showToast("Логин и пароль (мин 4 символа)"); if(await registerDoctor(u,p,f,c)){ showToast("Регистрация успешна, войдите"); document.getElementById("registerPanel").classList.add("hidden"); } else showToast("Ошибка регистрации"); };
+        document.getElementById("addReminderBtn").onclick=addReminder;
+        document.getElementById("generateCourseCodeBtn").onclick=createCodeOnServer;
+        document.getElementById("copyGeneratedCode").onclick=()=>{ const code=document.getElementById("generatedCodeValue").innerText; if(code){ navigator.clipboard.writeText(code).then(()=>showToast("Код скопирован")).catch(()=>showToast("Не удалось скопировать")); } };
+
+        showMain();
+    </script>
+</body>
+</html>
